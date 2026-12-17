@@ -4,4 +4,10 @@
     <string name="tab_history">История</string>
     <string name="tab_events">События</string>
     <string name="tab_settings">Настройки</string>
+
+    <string name="voltage_title">Текущее напряжение</string>
+    <string name="voltage_connected">Подключено</string>
+    <string name="voltage_disconnected">Нет связи</string>
+    <string name="voltage_placeholder_value">- В</string>
+    <string name="voltage_placeholder_status">тест</string>
 </resources>

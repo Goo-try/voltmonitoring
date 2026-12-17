@@ -21,4 +21,11 @@
     <color name="disconnected">#C94A4A</color>
     <color name="event_red">#C94A4A</color>
     <color name="splash_background">#0D1322</color>
+
+    <color name="hero_start">#2E60D4</color>
+    <color name="hero_end">#21469B</color>
+    <color name="hero_text_primary">#FFFFFF</color>
+    <color name="hero_text_secondary">#D8E3FF</color>
+    <color name="hero_connected">#A8E6B8</color>
+    <color name="hero_disconnected">#FFC2C2</color>
 </resources>
