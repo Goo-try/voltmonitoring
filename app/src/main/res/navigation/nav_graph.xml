@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/nav_voltage">
+
+    <fragment
+        android:id="@+id/nav_voltage"
+        android:name="com.example.voltmonitoring.ui.voltage.VoltageFragment"
+        android:label="@string/tab_voltage" />
+
+    <fragment
+        android:id="@+id/nav_history"
+        android:name="com.example.voltmonitoring.ui.history.HistoryFragment"
+        android:label="@string/tab_history" />
+
+    <fragment
+        android:id="@+id/nav_events"
+        android:name="com.example.voltmonitoring.ui.events.EventsFragment"
+        android:label="@string/tab_events" />
+
+    <fragment
+        android:id="@+id/nav_settings"
+        android:name="com.example.voltmonitoring.ui.settings.SettingsFragment"
+        android:label="@string/tab_settings" />
+</navigation>

@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">Volt Monitoring</string>
+    <string name="tab_voltage">Напряжение</string>
+    <string name="tab_history">История</string>
+    <string name="tab_events">События</string>
+    <string name="tab_settings">Настройки</string>
+</resources>
