@@ -24,8 +24,8 @@
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
 
-        <item name="android:fontFamily">@font/manrope_variable</item>
-        <item name="fontFamily">@font/manrope_variable</item>
+        <item name="android:fontFamily">@font/manrope</item>
+        <item name="fontFamily">@font/manrope</item>
     </style>
 
     <style name="Theme.Voltmonitoring" parent="Base.Theme.Voltmonitoring" />
