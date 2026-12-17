@@ -20,4 +20,5 @@
     <color name="connected">#1E8A5F</color>
     <color name="disconnected">#C94A4A</color>
     <color name="event_red">#C94A4A</color>
+    <color name="splash_background">#0D1322</color>
 </resources>
