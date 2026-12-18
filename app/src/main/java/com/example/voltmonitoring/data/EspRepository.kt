@@ -18,6 +18,7 @@ import okio.ByteString
 import org.json.JSONObject
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
+import java.util.concurrent.TimeUnit
 
 class EspRepository(context: Context) {
 
@@ -44,8 +45,13 @@ class EspRepository(context: Context) {
                         continue
                     }
 
+                    EspNetwork.bind(appContext, network)
+
                     val client = OkHttpClient.Builder()
-                        .socketFactory(network.socketFactory)
+                        .connectTimeout(2, TimeUnit.SECONDS)
+                        .readTimeout(3, TimeUnit.SECONDS)
+                        .writeTimeout(3, TimeUnit.SECONDS)
+                        .pingInterval(20, TimeUnit.SECONDS)
                         .build()
 
                     val request = Request.Builder()
@@ -63,6 +69,7 @@ class EspRepository(context: Context) {
                     fun closeConnection() {
                         if (!closed.compareAndSet(false, true)) return
                         webSocket?.cancel()
+                        EspNetwork.unbind(appContext)
                         client.dispatcher.executorService.shutdown()
                         client.connectionPool.evictAll()
                     }
@@ -71,13 +78,17 @@ class EspRepository(context: Context) {
 
                     // подписка на есп32)
                     webSocket = client.newWebSocket(request, object : WebSocketListener() {
+                        override fun onOpen(webSocket: WebSocket, response: Response) {
+                            markPacket()
+                        }
+
                         override fun onMessage(webSocket: WebSocket, text: String) {
                             markPacket()
                             try {
                                 val json = JSONObject(text)
                                 if (json.optString("type") == "status") {
                                     // напряжение
-                                    trySend(EspStatus(voltage = json.getDouble("voltage")))
+                                    trySend(EspStatus(voltage = json.optDouble("voltage", 0.0)))
                                 }
                             } catch (_: Exception) {
                                 // игнорируем битое сообщение
@@ -98,6 +109,7 @@ class EspRepository(context: Context) {
                             closeConnection()
                         }
                     })
+                    if (closed.get()) webSocket?.cancel()
 
                     watchdogJob = launch {
                         while (isActive && !closed.get()) {
