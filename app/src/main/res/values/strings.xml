@@ -9,5 +9,5 @@
     <string name="voltage_connected">Подключено</string>
     <string name="voltage_disconnected">Нет связи</string>
     <string name="voltage_placeholder_value">- В</string>
-    <string name="voltage_placeholder_status">тест</string>
+<!--    <string name="voltage_placeholder_status">тест</string>-->
 </resources>

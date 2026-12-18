@@ -5,12 +5,20 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import com.example.voltmonitoring.R
 import com.example.voltmonitoring.databinding.FragmentVoltageBinding
+import kotlinx.coroutines.launch
 
 class VoltageFragment : Fragment() {
 
     private var _binding: FragmentVoltageBinding? = null
     private val binding get() = _binding!!
+
+    private val viewModel: VoltageViewModel by viewModels()
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -19,6 +27,31 @@ class VoltageFragment : Fragment() {
     ): View {
         _binding = FragmentVoltageBinding.inflate(inflater, container, false)
         return binding.root
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.checkConnection()
+                viewModel.connectionState.collect { state ->
+                    renderConnection(state)
+                }
+            }
+        }
+    }
+
+    private fun renderConnection(state: ConnectionState) {
+        val connected = state == ConnectionState.CONNECTED
+        binding.tvConnection.text = getString(
+            if (connected) R.string.voltage_connected else R.string.voltage_disconnected
+        )
+        binding.tvConnection.setTextColor(
+            requireContext().getColor(
+                if (connected) R.color.hero_connected else R.color.hero_disconnected
+            )
+        )
     }
 
     override fun onDestroyView() {
