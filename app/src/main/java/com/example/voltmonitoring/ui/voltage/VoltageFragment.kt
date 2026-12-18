@@ -12,6 +12,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.example.voltmonitoring.R
 import com.example.voltmonitoring.databinding.FragmentVoltageBinding
 import kotlinx.coroutines.launch
+import java.util.Locale
 
 class VoltageFragment : Fragment() {
 
@@ -35,15 +36,15 @@ class VoltageFragment : Fragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.checkConnection()
-                viewModel.connectionState.collect { state ->
+                viewModel.uiState.collect { state ->
                     renderConnection(state)
                 }
             }
         }
     }
 
-    private fun renderConnection(state: ConnectionState) {
-        val connected = state == ConnectionState.CONNECTED
+    private fun renderConnection(state: VoltageUiState) {
+        val connected = state.connection == ConnectionState.CONNECTED
         binding.tvConnection.text = getString(
             if (connected) R.string.voltage_connected else R.string.voltage_disconnected
         )
@@ -52,6 +53,9 @@ class VoltageFragment : Fragment() {
                 if (connected) R.color.hero_connected else R.color.hero_disconnected
             )
         )
+        binding.tvVoltage.text = state.voltage?.let {
+            String.format(Locale.forLanguageTag("ru-RU"), "%.1f В", it)
+        } ?: getString(R.string.voltage_placeholder_value)
     }
 
     override fun onDestroyView() {

@@ -14,18 +14,29 @@ enum class ConnectionState {
     DISCONNECTED
 }
 
+data class VoltageUiState(
+    val connection: ConnectionState = ConnectionState.DISCONNECTED,
+    val voltage: Double? = null
+)
+
 class VoltageViewModel(application: Application) : AndroidViewModel(application) {
-//коннект или не коннект
+    //коннект или не коннект + напряжение
     private val repository = EspRepository(application)
 
-    private val _connectionState = MutableStateFlow(ConnectionState.DISCONNECTED)
-    val connectionState: StateFlow<ConnectionState> = _connectionState.asStateFlow()
+    private val _uiState = MutableStateFlow(VoltageUiState())
+    val uiState: StateFlow<VoltageUiState> = _uiState.asStateFlow()
 
     fun checkConnection() {
         viewModelScope.launch {
-            val connected = repository.checkConnection()
-            _connectionState.value =
-                if (connected) ConnectionState.CONNECTED else ConnectionState.DISCONNECTED
+            val status = repository.checkConnection()
+            _uiState.value = if (status == null) {
+                VoltageUiState()
+            } else {
+                VoltageUiState(
+                    connection = ConnectionState.CONNECTED,
+                    voltage = status.voltage
+                )
+            }
         }
     }
 }
