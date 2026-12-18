@@ -69,7 +69,6 @@ class EspRepository(context: Context) {
                     fun closeConnection() {
                         if (!closed.compareAndSet(false, true)) return
                         webSocket?.cancel()
-                        EspNetwork.unbind(appContext)
                         client.dispatcher.executorService.shutdown()
                         client.connectionPool.evictAll()
                     }
