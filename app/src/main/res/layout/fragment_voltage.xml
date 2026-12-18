@@ -52,7 +52,7 @@
                 android:layout_marginTop="10dp"
                 android:fontFamily="@font/manrope"
                 android:text="@string/voltage_disconnected"
-                android:textColor="@color/hero_connected"
+                android:textColor="@color/hero_disconnected"
                 android:textSize="16sp" />
         </LinearLayout>
     </LinearLayout>
