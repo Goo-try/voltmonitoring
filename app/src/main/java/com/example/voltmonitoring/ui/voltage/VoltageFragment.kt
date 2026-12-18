@@ -33,11 +33,16 @@ class VoltageFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        // корутина
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.checkConnection()
-                viewModel.uiState.collect { state ->
-                    renderConnection(state)
+                try {
+                    viewModel.uiState.collect { state ->
+                        renderConnection(state)
+                    }
+                } finally {
+                    viewModel.stopConnection()
                 }
             }
         }

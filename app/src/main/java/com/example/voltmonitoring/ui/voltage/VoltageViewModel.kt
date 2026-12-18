@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.voltmonitoring.data.EspRepository
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -26,17 +27,28 @@ class VoltageViewModel(application: Application) : AndroidViewModel(application)
     private val _uiState = MutableStateFlow(VoltageUiState())
     val uiState: StateFlow<VoltageUiState> = _uiState.asStateFlow()
 
+    private var connectionJob: Job? = null
+
     fun checkConnection() {
-        viewModelScope.launch {
-            val status = repository.checkConnection()
-            _uiState.value = if (status == null) {
-                VoltageUiState()
-            } else {
-                VoltageUiState(
-                    connection = ConnectionState.CONNECTED,
-                    voltage = status.voltage
-                )
+        connectionJob?.cancel()
+        // корутина
+        connectionJob = viewModelScope.launch {
+            repository.observeStatus().collect { status ->
+                _uiState.value = if (status == null) {
+                    VoltageUiState()
+                } else {
+                    VoltageUiState(
+                        connection = ConnectionState.CONNECTED,
+                        voltage = status.voltage
+                    )
+                }
             }
         }
+    }
+
+    fun stopConnection() {
+        connectionJob?.cancel()
+        connectionJob = null
+        _uiState.value = VoltageUiState()
     }
 }
