@@ -1,65 +1,139 @@
 package com.example.voltmonitoring.data
 
 import android.content.Context
+import android.os.SystemClock
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
 import okhttp3.WebSocket
 import okhttp3.WebSocketListener
+import okio.ByteString
 import org.json.JSONObject
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicLong
 
 class EspRepository(context: Context) {
 
     private val appContext = context.applicationContext
 
     fun observeStatus(): Flow<EspStatus?> = callbackFlow {
-        val network = EspNetwork.findEspNetwork(appContext)
-        if (network == null) {
-            trySend(null)
-            close()
-            return@callbackFlow
+        var watchdogJob: Job? = null
+        var closeActiveConnection: (() -> Unit)? = null
+
+        fun cleanupCurrent() {
+            watchdogJob?.cancel()
+            watchdogJob = null
+            closeActiveConnection?.invoke()
+            closeActiveConnection = null
         }
 
-        val client = OkHttpClient.Builder()
-            .socketFactory(network.socketFactory)
-            .build()
-
-        val request = Request.Builder()
-            .url("ws://192.168.4.1:81/")
-            .build()
-
-        // подписка на есп32)
-        val webSocket = client.newWebSocket(request, object : WebSocketListener() {
-            override fun onMessage(webSocket: WebSocket, text: String) {
-                try {
-                    val json = JSONObject(text)
-                    if (json.optString("type") == "status") {
-                        // напряжение
-                        trySend(EspStatus(voltage = json.getDouble("voltage")))
+        val job = launch {
+            try {
+                while (isActive) {
+                    val network = EspNetwork.findEspNetwork(appContext)
+                    if (network == null) {
+                        trySend(null)
+                        delay(RECONNECT_DELAY_MS)
+                        continue
                     }
-                } catch (_: Exception) {
-                    // игнорируем битое сообщение
+
+                    val client = OkHttpClient.Builder()
+                        .socketFactory(network.socketFactory)
+                        .build()
+
+                    val request = Request.Builder()
+                        .url("ws://192.168.4.1:81/")
+                        .build()
+
+                    val lastPacketAt = AtomicLong(SystemClock.elapsedRealtime())
+                    val closed = AtomicBoolean(false)
+                    var webSocket: WebSocket? = null
+
+                    fun markPacket() {
+                        lastPacketAt.set(SystemClock.elapsedRealtime())
+                    }
+
+                    fun closeConnection() {
+                        if (!closed.compareAndSet(false, true)) return
+                        webSocket?.cancel()
+                        client.dispatcher.executorService.shutdown()
+                        client.connectionPool.evictAll()
+                    }
+
+                    closeActiveConnection = ::closeConnection
+
+                    // подписка на есп32)
+                    webSocket = client.newWebSocket(request, object : WebSocketListener() {
+                        override fun onMessage(webSocket: WebSocket, text: String) {
+                            markPacket()
+                            try {
+                                val json = JSONObject(text)
+                                if (json.optString("type") == "status") {
+                                    // напряжение
+                                    trySend(EspStatus(voltage = json.getDouble("voltage")))
+                                }
+                            } catch (_: Exception) {
+                                // игнорируем битое сообщение
+                            }
+                        }
+
+                        override fun onMessage(webSocket: WebSocket, bytes: ByteString) {
+                            markPacket()
+                        }
+
+                        override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
+                            trySend(null)
+                            closeConnection()
+                        }
+
+                        override fun onClosed(webSocket: WebSocket, code: Int, reason: String) {
+                            trySend(null)
+                            closeConnection()
+                        }
+                    })
+
+                    watchdogJob = launch {
+                        while (isActive && !closed.get()) {
+                            delay(WATCHDOG_PERIOD_MS)
+                            if (!closed.get() &&
+                                SystemClock.elapsedRealtime() - lastPacketAt.get() > NO_DATA_TIMEOUT_MS
+                            ) {
+                                trySend(null)
+                                closeConnection()
+                            }
+                        }
+                    }
+
+                    while (isActive && !closed.get()) {
+                        delay(WATCHDOG_PERIOD_MS)
+                    }
+
+                    cleanupCurrent()
+
+                    if (isActive) {
+                        delay(RECONNECT_DELAY_MS)
+                    }
                 }
+            } finally {
+                cleanupCurrent()
             }
-
-            override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
-                trySend(null)
-                close()
-            }
-
-            override fun onClosed(webSocket: WebSocket, code: Int, reason: String) {
-                trySend(null)
-                close()
-            }
-        })
+        }
 
         awaitClose {
-            webSocket.cancel()
-            client.dispatcher.executorService.shutdown()
-            client.connectionPool.evictAll()
+            job.cancel()
         }
+    }
+
+    private companion object {
+        const val NO_DATA_TIMEOUT_MS = 2_500L
+        const val WATCHDOG_PERIOD_MS = 500L
+        const val RECONNECT_DELAY_MS = 5_000L
     }
 }
