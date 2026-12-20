@@ -5,7 +5,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.viewModels
+import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -19,7 +19,7 @@ class VoltageFragment : Fragment() {
     private var _binding: FragmentVoltageBinding? = null
     private val binding get() = _binding!!
 
-    private val viewModel: VoltageViewModel by viewModels()
+    private val viewModel: VoltageViewModel by activityViewModels()
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -36,13 +36,8 @@ class VoltageFragment : Fragment() {
         // корутина
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.checkConnection()
-                try {
-                    viewModel.uiState.collect { state ->
-                        renderConnection(state)
-                    }
-                } finally {
-                    viewModel.stopConnection()
+                viewModel.uiState.collect { state ->
+                    renderConnection(state)
                 }
             }
         }

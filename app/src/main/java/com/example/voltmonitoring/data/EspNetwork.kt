@@ -29,8 +29,4 @@ object EspNetwork {
         val cm = context.getSystemService(ConnectivityManager::class.java) ?: return false
         return cm.bindProcessToNetwork(network)
     }
-
-    fun unbind(context: Context) {
-        context.getSystemService(ConnectivityManager::class.java)?.bindProcessToNetwork(null)
-    }
 }

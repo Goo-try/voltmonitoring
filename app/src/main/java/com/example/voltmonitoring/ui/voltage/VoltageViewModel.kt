@@ -30,7 +30,7 @@ class VoltageViewModel(application: Application) : AndroidViewModel(application)
     private var connectionJob: Job? = null
 
     fun checkConnection() {
-        connectionJob?.cancel()
+        if (connectionJob?.isActive == true) return
         // корутина
         connectionJob = viewModelScope.launch {
             repository.observeStatus().collect { status ->
@@ -50,5 +50,10 @@ class VoltageViewModel(application: Application) : AndroidViewModel(application)
         connectionJob?.cancel()
         connectionJob = null
         _uiState.value = VoltageUiState()
+    }
+
+    override fun onCleared() {
+        stopConnection()
+        super.onCleared()
     }
 }
