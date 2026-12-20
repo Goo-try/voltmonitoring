@@ -35,6 +35,13 @@ class EspRepository(context: Context) {
             closeActiveConnection = null
         }
 
+        val client = OkHttpClient.Builder()
+            .connectTimeout(2, TimeUnit.SECONDS)
+            .readTimeout(3, TimeUnit.SECONDS)
+            .writeTimeout(3, TimeUnit.SECONDS)
+            .pingInterval(20, TimeUnit.SECONDS)
+            .build()
+
         val job = launch {
             try {
                 while (isActive) {
@@ -46,13 +53,6 @@ class EspRepository(context: Context) {
                     }
 
                     EspNetwork.bind(appContext, network)
-
-                    val client = OkHttpClient.Builder()
-                        .connectTimeout(2, TimeUnit.SECONDS)
-                        .readTimeout(3, TimeUnit.SECONDS)
-                        .writeTimeout(3, TimeUnit.SECONDS)
-                        .pingInterval(20, TimeUnit.SECONDS)
-                        .build()
 
                     val request = Request.Builder()
                         .url("ws://192.168.4.1:81/")
@@ -69,8 +69,6 @@ class EspRepository(context: Context) {
                     fun closeConnection() {
                         if (!closed.compareAndSet(false, true)) return
                         webSocket?.cancel()
-                        client.dispatcher.executorService.shutdown()
-                        client.connectionPool.evictAll()
                     }
 
                     closeActiveConnection = ::closeConnection
@@ -139,6 +137,8 @@ class EspRepository(context: Context) {
 
         awaitClose {
             job.cancel()
+            client.dispatcher.executorService.shutdown()
+            client.connectionPool.evictAll()
         }
     }
 
