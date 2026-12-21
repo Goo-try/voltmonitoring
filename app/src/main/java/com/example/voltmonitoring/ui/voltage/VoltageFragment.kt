@@ -53,10 +53,16 @@ class VoltageFragment : Fragment() {
                 if (connected) R.color.hero_connected else R.color.hero_disconnected
             )
         )
-        binding.tvVoltage.text = state.voltage?.let {
-            String.format(Locale.forLanguageTag("ru-RU"), "%.1f В", it)
-        } ?: getString(R.string.voltage_placeholder_value)
+        binding.tvVoltage.text = formatVoltage(state.voltage)
+        binding.tvSessionMin.text = formatVoltage(state.sessionMin)
+        binding.tvSessionMax.text = formatVoltage(state.sessionMax)
+        binding.tvDayMin.text = formatVoltage(state.dayMin)
+        binding.tvDayMax.text = formatVoltage(state.dayMax)
     }
+
+    private fun formatVoltage(value: Double?): String =
+        value?.let { String.format(Locale.forLanguageTag("ru-RU"), "%.1f В", it) }
+            ?: getString(R.string.voltage_placeholder_value)
 
     override fun onDestroyView() {
         super.onDestroyView()

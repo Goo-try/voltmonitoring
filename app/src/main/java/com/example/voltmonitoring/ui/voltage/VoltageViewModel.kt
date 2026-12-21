@@ -17,7 +17,11 @@ enum class ConnectionState {
 
 data class VoltageUiState(
     val connection: ConnectionState = ConnectionState.DISCONNECTED,
-    val voltage: Double? = null
+    val voltage: Double? = null,
+    val sessionMin: Double? = null,
+    val sessionMax: Double? = null,
+    val dayMin: Double? = null,
+    val dayMax: Double? = null
 )
 
 class VoltageViewModel(application: Application) : AndroidViewModel(application) {
@@ -39,7 +43,11 @@ class VoltageViewModel(application: Application) : AndroidViewModel(application)
                 } else {
                     VoltageUiState(
                         connection = ConnectionState.CONNECTED,
-                        voltage = status.voltage
+                        voltage = status.voltage,
+                        sessionMin = status.sessionMin,
+                        sessionMax = status.sessionMax,
+                        dayMin = status.dayMin,
+                        dayMax = status.dayMax
                     )
                 }
             }

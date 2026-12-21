@@ -84,8 +84,16 @@ class EspRepository(context: Context) {
                             try {
                                 val json = JSONObject(text)
                                 if (json.optString("type") == "status") {
-                                    // напряжение
-                                    trySend(EspStatus(voltage = json.optDouble("voltage", 0.0)))
+                                    // напряжение и минимумы/максимумы
+                                    trySend(
+                                        EspStatus(
+                                            voltage = json.optDouble("voltage", 0.0),
+                                            sessionMin = json.optDouble("session_min", 0.0),
+                                            sessionMax = json.optDouble("session_max", 0.0),
+                                            dayMin = json.optDouble("day_min", 0.0),
+                                            dayMax = json.optDouble("day_max", 0.0)
+                                        )
+                                    )
                                 }
                             } catch (_: Exception) {
                                 // игнорируем битое сообщение
