@@ -34,7 +34,7 @@ class OscilloscopeView @JvmOverloads constructor(
     private val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = ContextCompat.getColor(context, R.color.on_surface_variant)
         textSize = TypedValue.applyDimension(
-            TypedValue.COMPLEX_UNIT_SP, 10f, resources.displayMetrics
+            TypedValue.COMPLEX_UNIT_SP, 9f, resources.displayMetrics
         )
     }
 
@@ -53,10 +53,10 @@ class OscilloscopeView @JvmOverloads constructor(
         val h = height.toFloat()
         if (w <= 0f || h <= 0f) return
 
-        val left = 48f * density
-        val top = 10f * density
-        val right = 20f * density
-        val bottom = 20f * density
+        val left = 33f * density
+        val top = 8f * density
+        val right = 33f * density
+        val bottom = 18f * density
         val plotW = w - left - right
         val plotH = h - top - bottom
         if (plotW <= 0f || plotH <= 0f) return
@@ -93,8 +93,13 @@ class OscilloscopeView @JvmOverloads constructor(
 
             if (i % 2 == 0) {
                 val ms = WINDOW_MS * i / GRID_COLS
-                val text = if (i == GRID_COLS) "$ms мс" else "$ms"
-                canvas.drawText(text, x, h - 4f * density, labelPaint)
+                if (i == GRID_COLS) {
+                    labelPaint.textAlign = Paint.Align.RIGHT
+                    canvas.drawText("$ms мс", x, h - 4f * density, labelPaint)
+                    labelPaint.textAlign = Paint.Align.CENTER
+                } else {
+                    canvas.drawText("$ms", x, h - 4f * density, labelPaint)
+                }
             }
         }
 
