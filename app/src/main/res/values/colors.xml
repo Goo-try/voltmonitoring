@@ -30,4 +30,5 @@
     <color name="hero_disconnected">#FFC2C2</color>
 
     <color name="scope_line">#2B5AC7</color>
+    <color name="scope_grid">#DDE3EE</color>
 </resources>
