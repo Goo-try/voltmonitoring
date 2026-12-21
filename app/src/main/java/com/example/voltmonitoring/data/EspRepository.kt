@@ -24,7 +24,10 @@ class EspRepository(context: Context) {
 
     private val appContext = context.applicationContext
 
-    fun observeStatus(): Flow<EspStatus?> = callbackFlow {
+    @Volatile
+    private var calFactor = DEFAULT_CAL
+
+    fun observeStatus(onWave: (FloatArray) -> Unit = {}): Flow<EspStatus?> = callbackFlow {
         var watchdogJob: Job? = null
         var closeActiveConnection: (() -> Unit)? = null
 
@@ -84,6 +87,9 @@ class EspRepository(context: Context) {
                             try {
                                 val json = JSONObject(text)
                                 if (json.optString("type") == "status") {
+                                    val cal = json.optDouble("cal", DEFAULT_CAL.toDouble()).toFloat()
+                                    if (cal in CAL_MIN..CAL_MAX) calFactor = cal
+
                                     // напряжение и минимумы/максимумы
                                     trySend(
                                         EspStatus(
@@ -102,6 +108,19 @@ class EspRepository(context: Context) {
 
                         override fun onMessage(webSocket: WebSocket, bytes: ByteString) {
                             markPacket()
+                            val data = bytes.toByteArray()
+                            if (data.size < WAVE_SAMPLES * 2) return
+
+                            val raw = IntArray(WAVE_SAMPLES) { i ->
+                                (data[i * 2].toInt() and 0xFF) or
+                                        ((data[i * 2 + 1].toInt() and 0xFF) shl 8)
+                            }
+                            val mean = raw.average()
+                            val cal = calFactor
+                            val wave = FloatArray(WAVE_SAMPLES) { i ->
+                                ((raw[i] - mean) * cal).toFloat()
+                            }
+                            onWave(wave)
                         }
 
                         override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
@@ -151,6 +170,10 @@ class EspRepository(context: Context) {
     }
 
     private companion object {
+        const val WAVE_SAMPLES = 200
+        const val DEFAULT_CAL = 0.3623f
+        const val CAL_MIN = 0.10f
+        const val CAL_MAX = 1.00f
         const val NO_DATA_TIMEOUT_MS = 2_500L
         const val WATCHDOG_PERIOD_MS = 500L
         const val RECONNECT_DELAY_MS = 5_000L

@@ -31,14 +31,20 @@ class VoltageViewModel(application: Application) : AndroidViewModel(application)
     private val _uiState = MutableStateFlow(VoltageUiState())
     val uiState: StateFlow<VoltageUiState> = _uiState.asStateFlow()
 
+    private val _wave = MutableStateFlow<FloatArray?>(null)
+    val wave: StateFlow<FloatArray?> = _wave.asStateFlow()
+
     private var connectionJob: Job? = null
 
     fun checkConnection() {
         if (connectionJob?.isActive == true) return
         // корутина
         connectionJob = viewModelScope.launch {
-            repository.observeStatus().collect { status ->
+            repository.observeStatus { samples ->
+                _wave.value = samples
+            }.collect { status ->
                 _uiState.value = if (status == null) {
+                    _wave.value = null
                     VoltageUiState()
                 } else {
                     VoltageUiState(
@@ -58,6 +64,7 @@ class VoltageViewModel(application: Application) : AndroidViewModel(application)
         connectionJob?.cancel()
         connectionJob = null
         _uiState.value = VoltageUiState()
+        _wave.value = null
     }
 
     override fun onCleared() {

@@ -41,6 +41,14 @@ class VoltageFragment : Fragment() {
                 }
             }
         }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.wave.collect { samples ->
+                    binding.scopeView.setSamples(samples)
+                }
+            }
+        }
     }
 
     private fun renderConnection(state: VoltageUiState) {

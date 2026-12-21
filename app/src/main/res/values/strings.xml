@@ -14,4 +14,6 @@
     <string name="voltage_max_session">Максимум</string>
     <string name="voltage_min_day">Минимум за день</string>
     <string name="voltage_max_day">Максимум за день</string>
+
+    <string name="scope_title">Форма сигнала</string>
 </resources>

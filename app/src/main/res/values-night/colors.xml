@@ -27,4 +27,6 @@
     <color name="hero_text_secondary">#D8E3FF</color>
     <color name="hero_connected">#A8E6B8</color>
     <color name="hero_disconnected">#FFC2C2</color>
+
+    <color name="scope_line">#8AB4F8</color>
 </resources>
