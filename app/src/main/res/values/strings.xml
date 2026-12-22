@@ -16,4 +16,7 @@
     <string name="voltage_max_day">Максимум за день</string>
 
     <string name="scope_title">Форма сигнала</string>
+
+    <string name="history_today">сегодня</string>
+    <string name="history_no_data_values">- / - / -</string>
 </resources>
