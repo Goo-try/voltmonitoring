@@ -122,7 +122,7 @@ class OscilloscopeView @JvmOverloads constructor(
     }
 
     private companion object {
-        const val WINDOW_SAMPLES = 80
+        const val WINDOW_SAMPLES = 400
         const val WINDOW_MS = 80
         const val GRID_ROWS = 4
         const val GRID_COLS = 8

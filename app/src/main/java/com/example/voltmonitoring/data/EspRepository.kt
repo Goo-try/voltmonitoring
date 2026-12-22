@@ -170,7 +170,7 @@ class EspRepository(context: Context) {
     }
 
     private companion object {
-        const val WAVE_SAMPLES = 200
+        const val WAVE_SAMPLES = 400
         const val DEFAULT_CAL = 0.3623f
         const val CAL_MIN = 0.10f
         const val CAL_MAX = 1.00f
