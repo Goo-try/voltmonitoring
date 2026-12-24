@@ -11,6 +11,9 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.example.voltmonitoring.databinding.FragmentHistoryBinding
 import kotlinx.coroutines.launch
+import androidx.core.os.bundleOf
+import androidx.navigation.fragment.findNavController
+import com.example.voltmonitoring.R
 
 class HistoryFragment : Fragment() {
 
@@ -18,7 +21,10 @@ class HistoryFragment : Fragment() {
     private val binding get() = _binding!!
 
     private val viewModel: HistoryViewModel by viewModels()
-    private val adapter = HistoryAdapter()
+    private val adapter = HistoryAdapter { day ->
+        val args = bundleOf(HistoryDetailFragment.ARG_DATE to day.date.toString())
+        findNavController().navigate(R.id.action_history_to_detail, args)
+    }
 
     private var scrolledToBottom = false
 
@@ -43,6 +49,11 @@ class HistoryFragment : Fragment() {
                 }
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        viewModel.load()
     }
 
     private fun render(state: HistoryUiState) {

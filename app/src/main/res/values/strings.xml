@@ -19,4 +19,21 @@
 
     <string name="history_today">сегодня</string>
     <string name="history_no_data_values">- / - / -</string>
+
+    <string name="history_detail_back">Назад</string>
+    <string name="history_detail_min">Минимум</string>
+    <string name="history_detail_avg">Среднее</string>
+    <string name="history_detail_max">Максимум</string>
+    <string name="history_detail_outages">Отключения</string>
+    <string name="history_detail_no_outages">Отключений не было</string>
+    <string name="history_detail_outage_zero">0 с</string>
+    <string name="history_detail_chart_title">График напряжения</string>
+    <string name="history_detail_chart_subtitle">по минутам за день</string>
+
+    <plurals name="history_detail_outage_times">
+        <item quantity="one">%d раз</item>
+        <item quantity="few">%d раза</item>
+        <item quantity="many">%d раз</item>
+        <item quantity="other">%d раз</item>
+    </plurals>
 </resources>

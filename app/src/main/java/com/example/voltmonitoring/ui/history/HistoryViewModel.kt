@@ -24,6 +24,11 @@ class HistoryViewModel(application: Application) : AndroidViewModel(application)
     val uiState: StateFlow<HistoryUiState> = _uiState.asStateFlow()
 
     init {
+        viewModelScope.launch {
+            repository.days.collect { days ->
+                _uiState.update { it.copy(days = days) }
+            }
+        }
         load()
     }
 
@@ -33,13 +38,8 @@ class HistoryViewModel(application: Application) : AndroidViewModel(application)
         _uiState.update { it.copy(isLoading = true) }
 
         viewModelScope.launch {
-            repository.loadDays()
-                .onSuccess { days ->
-                    _uiState.value = HistoryUiState(days = days)
-                }
-                .onFailure {
-                    _uiState.update { it.copy(isLoading = false) }
-                }
+            repository.refreshDays()
+            _uiState.update { it.copy(isLoading = false) }
         }
     }
 }

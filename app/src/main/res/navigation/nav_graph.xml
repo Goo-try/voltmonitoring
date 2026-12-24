@@ -12,6 +12,15 @@
     <fragment
         android:id="@+id/nav_history"
         android:name="com.example.voltmonitoring.ui.history.HistoryFragment"
+        android:label="@string/tab_history">
+        <action
+            android:id="@+id/action_history_to_detail"
+            app:destination="@id/nav_history_detail" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/nav_history_detail"
+        android:name="com.example.voltmonitoring.ui.history.HistoryDetailFragment"
         android:label="@string/tab_history" />
 
     <fragment

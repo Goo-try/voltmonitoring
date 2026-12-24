@@ -13,7 +13,9 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-class HistoryAdapter : ListAdapter<HistoryDay, HistoryAdapter.DayViewHolder>(DIFF) {
+class HistoryAdapter(
+    private val onDayClick: (HistoryDay) -> Unit
+) : ListAdapter<HistoryDay, HistoryAdapter.DayViewHolder>(DIFF) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): DayViewHolder {
         val binding = ItemHistoryDayBinding.inflate(
@@ -25,14 +27,14 @@ class HistoryAdapter : ListAdapter<HistoryDay, HistoryAdapter.DayViewHolder>(DIF
     }
 
     override fun onBindViewHolder(holder: DayViewHolder, position: Int) {
-        holder.bind(getItem(position))
+        holder.bind(getItem(position), onDayClick)
     }
 
     class DayViewHolder(
         private val binding: ItemHistoryDayBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
-        fun bind(day: HistoryDay) {
+        fun bind(day: HistoryDay, onDayClick: (HistoryDay) -> Unit) {
             binding.tvDate.text = DATE_FORMAT.format(day.date)
             binding.tvWeekday.text = WEEKDAY_FORMAT.format(day.date)
 
@@ -43,6 +45,12 @@ class HistoryAdapter : ListAdapter<HistoryDay, HistoryAdapter.DayViewHolder>(DIF
                 "${day.minTenths / 10} / ${day.avgTenths / 10} / ${day.maxTenths / 10}"
             } else {
                 binding.root.context.getString(R.string.history_no_data_values)
+            }
+
+            if (day.hasData) {
+                binding.root.setOnClickListener { onDayClick(day) }
+            } else {
+                binding.root.setOnClickListener(null)
             }
 
             binding.root.alpha = if (day.hasData) 1f else 0.55f
