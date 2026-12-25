@@ -36,3 +36,13 @@ data class OutageEventEntity(
     val minTenths: Int,
     val maxTenths: Int
 )
+
+@Entity(
+    tableName = "event_notes",
+    primaryKeys = ["epoch", "startMs"]
+)
+data class EventNoteEntity(
+    val epoch: Long,
+    val startMs: Int,
+    val text: String
+)

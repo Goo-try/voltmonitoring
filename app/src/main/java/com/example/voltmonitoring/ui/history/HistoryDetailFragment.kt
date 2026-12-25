@@ -66,6 +66,7 @@ class HistoryDetailFragment : Fragment() {
         binding.tvMax.text = formatVoltage(day, day.maxTenths)
 
         binding.chartView.setSamples(state.minutes)
+        binding.chartView.setOutages(state.outages)
 
         renderOutages(day, state.outages)
     }
@@ -106,12 +107,18 @@ class HistoryDetailFragment : Fragment() {
         val inflater = LayoutInflater.from(requireContext())
         for (event in outages) {
             val row = ItemOutageRowBinding.inflate(inflater, binding.llOutages, false)
-            row.tvTime.text = TIME_FORMAT.format(
-                Instant.ofEpochSecond(event.epoch).atOffset(ZoneOffset.UTC)
-            )
+            row.tvTime.text = formatTimeRange(event)
             row.tvDuration.text = formatOutage(event.durationMs)
             binding.llOutages.addView(row.root)
         }
+    }
+
+    private fun formatTimeRange(event: OutageEvent): String {
+        val start = Instant.ofEpochMilli(event.epoch * 1000 + event.startMs)
+            .atOffset(ZoneOffset.UTC)
+        val end = Instant.ofEpochMilli(event.epoch * 1000 + event.startMs + event.durationMs)
+            .atOffset(ZoneOffset.UTC)
+        return "${TIME_FORMAT.format(start)} - ${TIME_FORMAT.format(end)}"
     }
 
     private fun formatOutage(ms: Long): String = when {

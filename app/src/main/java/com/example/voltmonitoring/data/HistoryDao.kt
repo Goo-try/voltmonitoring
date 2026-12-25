@@ -31,6 +31,24 @@ interface HistoryDao {
     @Query("SELECT * FROM outage_events WHERE type = 0 AND epoch >= :startEpoch AND epoch < :endEpoch ORDER BY epoch")
     fun observeOutages(startEpoch: Long, endEpoch: Long): Flow<List<OutageEventEntity>>
 
+    @Query(
+        """
+        SELECT e.epoch, e.startMs, e.durationMs, n.text AS note
+        FROM outage_events e
+        LEFT JOIN event_notes n
+            ON n.epoch = e.epoch AND n.startMs = e.startMs
+        WHERE e.type = 0
+        ORDER BY e.epoch, e.startMs
+        """
+    )
+    fun observeEvents(): Flow<List<EventItem>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertNote(note: EventNoteEntity)
+
+    @Query("DELETE FROM event_notes WHERE epoch = :epoch AND startMs = :startMs")
+    suspend fun deleteNote(epoch: Long, startMs: Int)
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertEvents(events: List<OutageEventEntity>)
 

@@ -9,11 +9,11 @@ import android.util.TypedValue
 import android.view.View
 import androidx.core.content.ContextCompat
 import com.example.voltmonitoring.R
-import kotlin.math.ceil
-import kotlin.math.floor
+import kotlin.math.abs
 import kotlin.math.roundToInt
 import com.example.voltmonitoring.data.HistoryMinute
 import java.util.Locale
+import com.example.voltmonitoring.data.OutageEvent
 
 class HistoryChartView @JvmOverloads constructor(
     context: Context,
@@ -42,11 +42,22 @@ class HistoryChartView @JvmOverloads constructor(
         )
     }
 
+    private val outagePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.FILL
+        color = ContextCompat.getColor(context, R.color.event_red)
+    }
+
     private val path = Path()
     private var samples: List<HistoryMinute>? = null
+    private var outages: List<OutageEvent> = emptyList()
 
     fun setSamples(data: List<HistoryMinute>?) {
         samples = data
+        invalidate()
+    }
+
+    fun setOutages(data: List<OutageEvent>) {
+        outages = data
         invalidate()
     }
 
@@ -68,24 +79,26 @@ class HistoryChartView @JvmOverloads constructor(
         val plotBottom = top + plotH
 
         val data = samples ?: return
-        var minVolts = Float.MAX_VALUE
-        var maxVolts = -Float.MAX_VALUE
-        var firstEpoch = -1L
+        val points = mutableListOf<ChartPoint>()
+        var bucket = 0L
+        var sum = 0
         var count = 0
         for (minute in data) {
             if (minute.avgTenths <= 0) continue
-            val volts = minute.avgTenths / 10f
-            if (volts < minVolts) minVolts = volts
-            if (volts > maxVolts) maxVolts = volts
-            if (firstEpoch < 0) firstEpoch = minute.epoch
+            val currentBucket = minute.epoch - minute.epoch % BUCKET_SECONDS
+            if (count > 0 && currentBucket != bucket) {
+                points += ChartPoint(bucket, sum / 10f / count)
+                sum = 0
+                count = 0
+            }
+            bucket = currentBucket
+            sum += minute.avgTenths
             count++
         }
-        if (count == 0) return
+        if (count > 0) points += ChartPoint(bucket, sum / 10f / count)
+        if (points.isEmpty()) return
 
-        val pad = maxOf((maxVolts - minVolts) * 0.15f, 2f)
-        val yMin = floor(minVolts - pad)
-        val yMax = ceil(maxVolts + pad)
-        val ySpan = yMax - yMin
+        val ySpan = Y_MAX - Y_MIN
 
         // горизонтальные линии и шкала напряжения
         labelPaint.textAlign = Paint.Align.RIGHT
@@ -93,7 +106,7 @@ class HistoryChartView @JvmOverloads constructor(
             val y = top + plotH * i / GRID_ROWS
             canvas.drawLine(left, y, plotRight, y, gridPaint)
 
-            val voltsValue = yMax - ySpan * i / GRID_ROWS
+            val voltsValue = Y_MAX - ySpan * i / GRID_ROWS
             val unit = if (i == 0) " В" else ""
             canvas.drawText(
                 "${voltsValue.roundToInt()}$unit",
@@ -123,38 +136,48 @@ class HistoryChartView @JvmOverloads constructor(
             )
         }
 
-        val dayStart = (firstEpoch / SECONDS_PER_DAY) * SECONDS_PER_DAY
+        val dayStart = (points.first().epoch / SECONDS_PER_DAY) * SECONDS_PER_DAY
         path.reset()
         var prevEpoch = -1L
-        var lastX = 0f
-        var lastY = 0f
-        var drawn = 0
-        for (minute in data) {
-            if (minute.avgTenths <= 0) continue
-            val x = left + plotW * (minute.epoch - dayStart).toFloat() / SECONDS_PER_DAY
-            val y = top + plotH * (yMax - minute.avgTenths / 10f) / ySpan
-            if (prevEpoch >= 0 && minute.epoch - prevEpoch <= 60L) {
+        for (point in points) {
+            val x = left + plotW * (point.epoch - dayStart).toFloat() / SECONDS_PER_DAY
+            val y = (top + plotH * (Y_MAX - point.volts) / ySpan).coerceIn(top, plotBottom)
+            if (prevEpoch >= 0 && point.epoch - prevEpoch <= BUCKET_SECONDS) {
                 path.lineTo(x, y)
             } else {
                 path.moveTo(x, y)
             }
-            prevEpoch = minute.epoch
-            lastX = x
-            lastY = y
-            drawn++
+            prevEpoch = point.epoch
         }
 
-        if (drawn == 1) {
-            canvas.drawPoint(lastX, lastY, linePaint)
+        if (points.size == 1) {
+            val point = points.first()
+            val x = left + plotW * (point.epoch - dayStart).toFloat() / SECONDS_PER_DAY
+            val y = (top + plotH * (Y_MAX - point.volts) / ySpan).coerceIn(top, plotBottom)
+            canvas.drawPoint(x, y, linePaint)
         } else {
             canvas.drawPath(path, linePaint)
         }
+
+        for (event in outages) {
+            val point = points.minByOrNull { abs(it.epoch - event.epoch) } ?: continue
+            if (abs(point.epoch - event.epoch) > BUCKET_SECONDS) continue
+            val x = left + plotW * (point.epoch - dayStart).toFloat() / SECONDS_PER_DAY
+            val y = (top + plotH * (Y_MAX - point.volts) / ySpan).coerceIn(top, plotBottom)
+            canvas.drawCircle(x, y, OUTAGE_RADIUS * density, outagePaint)
+        }
     }
+
+    private data class ChartPoint(val epoch: Long, val volts: Float)
 
     private companion object {
         const val GRID_ROWS = 4
         const val GRID_COLS = 4
         const val HOURS_PER_DAY = 24
         const val SECONDS_PER_DAY = 86_400L
+        const val BUCKET_SECONDS = 600L
+        const val Y_MIN = 210f
+        const val Y_MAX = 250f
+        const val OUTAGE_RADIUS = 3f
     }
 }

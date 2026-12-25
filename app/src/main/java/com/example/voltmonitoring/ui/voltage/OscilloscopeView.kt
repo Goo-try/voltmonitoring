@@ -10,6 +10,8 @@ import android.view.View
 import androidx.core.content.ContextCompat
 import com.example.voltmonitoring.R
 import kotlin.math.abs
+import android.animation.ValueAnimator
+import android.view.animation.DecelerateInterpolator
 
 class OscilloscopeView @JvmOverloads constructor(
     context: Context,
@@ -40,10 +42,35 @@ class OscilloscopeView @JvmOverloads constructor(
 
     private val path = Path()
     private var samples: FloatArray? = null
+    private var revealAnimator: ValueAnimator? = null
+    private var revealProgress = 1f
 
     fun setSamples(data: FloatArray?) {
+        val hadSamples = samples != null
         samples = data
+
+        if (data == null) {
+            revealAnimator?.cancel()
+            revealAnimator = null
+            revealProgress = 1f
+        } else if (!hadSamples && revealProgress >= 1f) {
+            startReveal()
+        }
+
         invalidate()
+    }
+
+    private fun startReveal() {
+        revealProgress = 0f
+        revealAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = 700
+            interpolator = DecelerateInterpolator()
+            addUpdateListener {
+                revealProgress = it.animatedValue as Float
+                invalidate()
+            }
+            start()
+        }
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -118,7 +145,16 @@ class OscilloscopeView @JvmOverloads constructor(
             val y = centerY - value * half
             if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
         }
+        val save = canvas.save()
+        canvas.clipRect(left, top, left + plotW * revealProgress, plotBottom)
         canvas.drawPath(path, linePaint)
+        canvas.restoreToCount(save)
+    }
+
+    override fun onDetachedFromWindow() {
+        revealAnimator?.cancel()
+        revealAnimator = null
+        super.onDetachedFromWindow()
     }
 
     private companion object {

@@ -36,4 +36,13 @@
         <item quantity="many">%d раз</item>
         <item quantity="other">%d раз</item>
     </plurals>
+
+    <string name="events_empty">Событий нет</string>
+    <string name="events_outage_title">Отключение</string>
+    <string name="events_add_note">Добавить заметку</string>
+    <string name="events_note_dialog_title">Заметка к отключению</string>
+    <string name="events_note_hint">Заметка</string>
+    <string name="events_note_save">Сохранить</string>
+    <string name="events_note_cancel">Отмена</string>
+    <string name="events_note_delete">Удалить заметку</string>
 </resources>

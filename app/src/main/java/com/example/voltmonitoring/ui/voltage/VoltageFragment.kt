@@ -13,6 +13,8 @@ import com.example.voltmonitoring.R
 import com.example.voltmonitoring.databinding.FragmentVoltageBinding
 import kotlinx.coroutines.launch
 import java.util.Locale
+import android.animation.ValueAnimator
+import android.view.animation.DecelerateInterpolator
 
 class VoltageFragment : Fragment() {
 
@@ -20,6 +22,8 @@ class VoltageFragment : Fragment() {
     private val binding get() = _binding!!
 
     private val viewModel: VoltageViewModel by activityViewModels()
+    private var voltageAnimator: ValueAnimator? = null
+    private var shownVoltage: Float? = null
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -61,11 +65,40 @@ class VoltageFragment : Fragment() {
                 if (connected) R.color.hero_connected else R.color.hero_disconnected
             )
         )
-        binding.tvVoltage.text = formatVoltage(state.voltage)
+        updateVoltage(state.voltage)
         binding.tvSessionMin.text = formatVoltage(state.sessionMin)
         binding.tvSessionMax.text = formatVoltage(state.sessionMax)
         binding.tvDayMin.text = formatVoltage(state.dayMin)
         binding.tvDayMax.text = formatVoltage(state.dayMax)
+    }
+
+    private fun updateVoltage(value: Double?) {
+        if (value == null) {
+            voltageAnimator?.cancel()
+            voltageAnimator = null
+            shownVoltage = null
+            binding.tvVoltage.text = getString(R.string.voltage_placeholder_value)
+            return
+        }
+
+        if (shownVoltage != null) {
+            voltageAnimator?.cancel()
+            voltageAnimator = null
+            shownVoltage = value.toFloat()
+            binding.tvVoltage.text = formatVoltage(value)
+            return
+        }
+
+        voltageAnimator = ValueAnimator.ofFloat(0f, value.toFloat()).apply {
+            duration = 600
+            interpolator = DecelerateInterpolator()
+            addUpdateListener {
+                val current = it.animatedValue as Float
+                shownVoltage = current
+                binding.tvVoltage.text = formatVoltage(current.toDouble())
+            }
+            start()
+        }
     }
 
     private fun formatVoltage(value: Double?): String =
@@ -73,6 +106,9 @@ class VoltageFragment : Fragment() {
             ?: getString(R.string.voltage_placeholder_value)
 
     override fun onDestroyView() {
+        voltageAnimator?.cancel()
+        voltageAnimator = null
+        shownVoltage = null
         super.onDestroyView()
         _binding = null
     }

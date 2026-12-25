@@ -30,6 +30,8 @@ class HistoryRepository(context: Context) {
         buildRange(daysByDate)
     }
 
+    val events: Flow<List<EventItem>> = dao.observeEvents()
+
     fun day(date: LocalDate): Flow<HistoryDay> =
         dao.observeDay(date.toString()).map { entity ->
             entity?.toHistoryDay() ?: HistoryDay(date = date)
@@ -39,8 +41,18 @@ class HistoryRepository(context: Context) {
         val (start, end) = dayBounds(date)
 
         return dao.observeOutages(start, end).map { entities ->
-            entities.map { OutageEvent(epoch = it.epoch, durationMs = it.durationMs) }
+            entities.map {
+                OutageEvent(epoch = it.epoch, startMs = it.startMs, durationMs = it.durationMs)
+            }
         }
+    }
+
+    suspend fun saveNote(epoch: Long, startMs: Int, text: String) {
+        dao.upsertNote(EventNoteEntity(epoch = epoch, startMs = startMs, text = text))
+    }
+
+    suspend fun deleteNote(epoch: Long, startMs: Int) {
+        dao.deleteNote(epoch, startMs)
     }
 
     fun minutes(date: LocalDate): Flow<List<HistoryMinute>> {
@@ -123,6 +135,7 @@ class HistoryRepository(context: Context) {
             if (parts.size < 6) continue
 
             val type = parts[0].toIntOrNull() ?: continue
+            if (type != 0) continue
             val epoch = parts[1].toLongOrNull() ?: continue
             val startMs = parts[2].toIntOrNull() ?: continue
             val durationMs = parts[3].toLongOrNull() ?: continue
