@@ -12,6 +12,7 @@ import com.example.voltmonitoring.R
 import kotlin.math.abs
 import android.animation.ValueAnimator
 import android.view.animation.DecelerateInterpolator
+import androidx.core.graphics.withClip
 
 class OscilloscopeView @JvmOverloads constructor(
     context: Context,
@@ -145,10 +146,9 @@ class OscilloscopeView @JvmOverloads constructor(
             val y = centerY - value * half
             if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
         }
-        val save = canvas.save()
-        canvas.clipRect(left, top, left + plotW * revealProgress, plotBottom)
-        canvas.drawPath(path, linePaint)
-        canvas.restoreToCount(save)
+        canvas.withClip(left, top, left + plotW * revealProgress, plotBottom) {
+            drawPath(path, linePaint)
+        }
     }
 
     override fun onDetachedFromWindow() {
