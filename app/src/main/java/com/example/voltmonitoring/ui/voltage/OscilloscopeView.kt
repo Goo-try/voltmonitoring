@@ -64,7 +64,7 @@ class OscilloscopeView @JvmOverloads constructor(
     private fun startReveal() {
         revealProgress = 0f
         revealAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
-            duration = 700
+            duration = 3000
             interpolator = DecelerateInterpolator()
             addUpdateListener {
                 revealProgress = it.animatedValue as Float

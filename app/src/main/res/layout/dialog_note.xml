@@ -29,6 +29,7 @@
             android:layout_height="wrap_content"
             android:fontFamily="@font/manrope"
             android:inputType="textCapSentences|textMultiLine"
+            android:maxLength="200"
             android:maxLines="5"
             android:minLines="2"
             android:textSize="15sp" />

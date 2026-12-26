@@ -10,6 +10,13 @@
     <string name="settings_theme_light">Светлая</string>
     <string name="settings_theme_dark">Тёмная</string>
 
+    <string name="settings_calibration_title">Калибровка</string>
+    <string name="settings_calibration_hint">Коэффициент (0.10–1.00)</string>
+    <string name="settings_calibration_apply">Применить</string>
+    <string name="settings_calibration_invalid">Коэффициент должен быть от 0.10 до 1.00</string>
+    <string name="settings_calibration_saved">Калибровка сохранена</string>
+    <string name="settings_calibration_error">Нет связи с ESP32</string>
+
     <string name="voltage_title">Текущее напряжение</string>
     <string name="voltage_connected">Подключено</string>
     <string name="voltage_disconnected">Нет связи</string>

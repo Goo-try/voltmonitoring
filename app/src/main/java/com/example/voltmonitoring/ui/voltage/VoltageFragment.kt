@@ -90,7 +90,7 @@ class VoltageFragment : Fragment() {
         }
 
         voltageAnimator = ValueAnimator.ofFloat(0f, value.toFloat()).apply {
-            duration = 600
+            duration = 2500
             interpolator = DecelerateInterpolator()
             addUpdateListener {
                 val current = it.animatedValue as Float
