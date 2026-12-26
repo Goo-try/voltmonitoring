@@ -14,16 +14,21 @@ import com.example.voltmonitoring.ui.voltage.VoltageViewModel
 import androidx.navigation.ui.NavigationUI
 import androidx.navigation.ui.NavigationUiSaveStateControl
 import com.example.voltmonitoring.data.ThemePreferences
+import android.content.Context
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
     private val voltageViewModel: VoltageViewModel by viewModels()
 
+    override fun attachBaseContext(newBase: Context) {
+        ThemePreferences.applyTheme(newBase)
+        super.attachBaseContext(newBase)
+    }
+
     @OptIn(NavigationUiSaveStateControl::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
-        ThemePreferences.applyTheme(applicationContext)
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         binding = ActivityMainBinding.inflate(layoutInflater)
