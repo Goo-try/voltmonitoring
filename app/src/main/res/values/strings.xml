@@ -5,6 +5,11 @@
     <string name="tab_events">События</string>
     <string name="tab_settings">Настройки</string>
 
+    <string name="settings_theme_title">Тема</string>
+    <string name="settings_theme_system">Как в системе</string>
+    <string name="settings_theme_light">Светлая</string>
+    <string name="settings_theme_dark">Тёмная</string>
+
     <string name="voltage_title">Текущее напряжение</string>
     <string name="voltage_connected">Подключено</string>
     <string name="voltage_disconnected">Нет связи</string>
