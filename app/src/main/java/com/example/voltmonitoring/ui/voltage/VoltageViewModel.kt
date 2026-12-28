@@ -47,6 +47,14 @@ class VoltageViewModel(application: Application) : AndroidViewModel(application)
     private val waveFrames = MutableSharedFlow<FloatArray>(extraBufferCapacity = 8)
     private val firstStatus = MutableSharedFlow<Unit>(replay = 1)
 
+    private var introAnimationPending = true
+
+    fun takeIntroAnimation(): Boolean {
+        val play = introAnimationPending
+        introAnimationPending = false
+        return play
+    }
+
     private var voltageJob: Job? = null
     private var appSessionMin: Double? = null
     private var appSessionMax: Double? = null

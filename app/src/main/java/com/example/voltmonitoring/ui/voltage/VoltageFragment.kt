@@ -24,6 +24,7 @@ class VoltageFragment : Fragment() {
     private val viewModel: VoltageViewModel by activityViewModels()
     private var voltageAnimator: ValueAnimator? = null
     private var shownVoltage: Float? = null
+    private var animateIntro = false
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -36,6 +37,9 @@ class VoltageFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        animateIntro = viewModel.takeIntroAnimation()
+        binding.scopeView.animateFirstReveal = animateIntro
 
         // корутина
         viewLifecycleOwner.lifecycleScope.launch {
@@ -81,7 +85,7 @@ class VoltageFragment : Fragment() {
             return
         }
 
-        if (shownVoltage != null) {
+        if (!animateIntro || shownVoltage != null) {
             voltageAnimator?.cancel()
             voltageAnimator = null
             shownVoltage = value.toFloat()
@@ -89,6 +93,7 @@ class VoltageFragment : Fragment() {
             return
         }
 
+        animateIntro = false
         voltageAnimator = ValueAnimator.ofFloat(0f, value.toFloat()).apply {
             duration = 2500
             interpolator = DecelerateInterpolator()

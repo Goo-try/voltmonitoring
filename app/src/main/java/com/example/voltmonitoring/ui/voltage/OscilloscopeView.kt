@@ -45,6 +45,7 @@ class OscilloscopeView @JvmOverloads constructor(
     private var samples: FloatArray? = null
     private var revealAnimator: ValueAnimator? = null
     private var revealProgress = 1f
+    var animateFirstReveal = true
 
     fun setSamples(data: FloatArray?) {
         val hadSamples = samples != null
@@ -54,7 +55,7 @@ class OscilloscopeView @JvmOverloads constructor(
             revealAnimator?.cancel()
             revealAnimator = null
             revealProgress = 1f
-        } else if (!hadSamples && revealProgress >= 1f) {
+        } else if (animateFirstReveal && !hadSamples && revealProgress >= 1f) {
             startReveal()
         }
 
@@ -62,6 +63,7 @@ class OscilloscopeView @JvmOverloads constructor(
     }
 
     private fun startReveal() {
+        animateFirstReveal = false
         revealProgress = 0f
         revealAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
             duration = 3000
